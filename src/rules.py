@@ -29,7 +29,7 @@ def unusual_login_time(logs):
     ineligible_logins = (
         timestamps.notna()          #gets the timestamps that arent null
         & (hour_login >= config.UNUSUAL_HOUR_START)     #ANDS it with the times that are between unusual hours to flag them to put into different dict
-        & (hour_login <= config.UNUSUAL_HOUR_END)
+        & (hour_login < config.UNUSUAL_HOUR_END)
 
     )
 
