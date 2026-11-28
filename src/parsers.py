@@ -1,9 +1,12 @@
 #Import pandas library
 import pandas as pd
 #Import config file
-import config
+from src import config
 
 def load_logs(file_path):
 #Load csv file
+    df = pd.read_csv(file_path) # first line of the csv file is the header
+        # first line of file becomes the column names (Timestamp, Username, IP Address, Event, Port)
+    return df # hands table to main.py, where it will be stored in
 
-    pass
+ 
