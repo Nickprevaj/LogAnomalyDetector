@@ -6,9 +6,9 @@ from src import config
 def load_logs(file_path):
 #Load csv file of logs into a pandas dataframe
 
-      logs = pd.read_csv(file_path) # first line of the csv file is the header
+    logs = pd.read_csv(file_path) # first line of the csv file is the header
         # first line of file becomes the column names (Timestamp, Username, IP Address, Event, Port)
-      return logs # hands table to main.py, where it will be stored in
+    return logs # hands table to main.py, where it will be stored in
 
 
  
