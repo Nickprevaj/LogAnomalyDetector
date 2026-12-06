@@ -34,3 +34,12 @@ def unusual_login_time(logs):
     )
 
     return logs.loc[ineligible_logins, config.USERNAME_COL].value_counts().to_dict()  #returns a dict of usernames and their number of logins during unusual hours
+
+def unusual_port(logs):
+    port = pd.to_numeric(logs[config.PORT_COL], errors = "coerce")
+
+    unusual = ~port.isin(config.USUAL_PORTS)
+    unusual_rows = logs.loc[unusual, [config.USERNAME_COL]].copy()  #keeps the usernames that had flagged ports
+    unusual_rows[config.PORT_COL] = port.loc[unusual]   #now adds the unusual ports themselves
+
+    return unusual_rows.groupby(config.USERNAME_COL)[config.PORT_COL].apply(list).to_dict() #turns the unusual rows into a dictionary that has the usernmaes and their associated unusual ports

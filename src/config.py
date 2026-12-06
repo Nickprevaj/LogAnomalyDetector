@@ -13,6 +13,7 @@ PORT_COL = "Port"
 MAX_FAILED_LOGINS = 5
 UNUSUAL_HOUR_START = 0
 UNUSUAL_HOUR_END = 5
+USUAL_PORTS = 22, 443
 
 #Machine learning settings
 CONTAMINATION = 0.05 #estimated 5% of logs are anomolies 
