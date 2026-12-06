@@ -36,7 +36,7 @@ def unusual_login_time(logs):
     return logs.loc[ineligible_logins, config.USERNAME_COL].value_counts().to_dict()  #returns a dict of usernames and their number of logins during unusual hours
 
 def unusual_port(logs):
-    port = pd.to_numeric(logs[config.PORT_COL], errors = "coerce")
+    port = pd.to_numeric(logs[config.PORT_COL], errors = "coerce") #stores the ports themselves in a new var
 
     unusual = ~port.isin(config.USUAL_PORTS)
     unusual_rows = logs.loc[unusual, [config.USERNAME_COL]].copy()  #keeps the usernames that had flagged ports

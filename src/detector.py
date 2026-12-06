@@ -5,9 +5,9 @@ from src.rules import mult_failed_login, unusual_login_time, unusual_port
 
 
 def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
-    findings = []
+    findings = []   #creates findings df
 
-    for username, count in mult_failed_login(logs).items():
+    for username, count in mult_failed_login(logs).items(): #for loops for each of the rules to store results in findings df
         findings.append({
             config.USERNAME_COL: username,
             "Rule": "Multiple failed logins",
@@ -25,12 +25,12 @@ def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
         findings.append({
             config.USERNAME_COL: username,
             "Rule": "Unusual port",
-            "Count": len(ports),
-            "Ports": ", ".join(str(port) for port in ports)
+            "Count": len(ports),    
+            "Ports": ", ".join(str(port) for port in ports) #gets the port itself, only applicable for when true, for other cases where not unusual port, display NaN
 
         })
 
-    return pd.DataFrame(
+    return pd.DataFrame(    
         findings,
-        columns=[config.USERNAME_COL, "Rule", "Count", "Ports"],
+        columns=[config.USERNAME_COL, "Rule", "Count", "Ports"], #creates all the headers that will be used in df
     )
