@@ -53,3 +53,12 @@ def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
         findings,
         columns=[config.USERNAME_COL, "Rule", "Count", "Ports"], #creates all the headers that will be used in df
     )
+
+def detect_anomaly_events(logs: pd.DataFrame):
+    features = build_features(logs)
+    _, distances = cluster_logs(features)
+    report = logs.copy()
+    report["ML Distance"] = distances
+    report["ML Outlier"] = flag_anomalies(distances)
+
+    return report.loc[report["ML Outlier"]].copy()
