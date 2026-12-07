@@ -1,5 +1,5 @@
 #Purpose: store projects shared settings and constants 
-INPUT_FILE = "data/sample_logs.csv"
+INPUT_FILE = "data/sample_logs_with_locations.csv"
 OUTPUT_FILE = "output/anomaly_report.csv"
 
 #CSV column names
