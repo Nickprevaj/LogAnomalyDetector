@@ -1,7 +1,7 @@
 import pandas as pd
 
 from src import config
-from src.rules import mult_failed_login, unusual_login_time, unusual_port
+from src.rules import mult_failed_login, unusual_login_time, unusual_port, impossible_travel
 from src.ml_detector import build_features, cluster_logs, flag_anomalies
 
 
@@ -29,6 +29,12 @@ def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
             "Count": len(ports),    
             "Ports": ", ".join(str(port) for port in ports) #gets the port itself, only applicable for when true, for other cases where not unusual port, display NaN
 
+        })
+    for username, count in impossible_travel(logs).items():
+        findings.append({
+            config.USERNAME_COL: username,
+            "Rule": "Impossible Travel",
+            "Count": count,
         })
 
     features = build_features(logs)

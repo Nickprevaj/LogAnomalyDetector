@@ -6,7 +6,7 @@ from src.rules import mult_failed_login, unusual_login_time, unusual_port
 from src.detector import detect_anomalies
 
 
-logs = load_logs("data/sample_logs.csv")
+logs = load_logs("data/sample_logs_with_locations.csv")
 
 #print logs 
 print(logs.head())
