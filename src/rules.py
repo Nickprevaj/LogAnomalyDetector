@@ -57,6 +57,7 @@ def distance_km(lat1, lon1, lat2, lon2):    #uses haversine formula to calculate
 
     a = sin(lat_diff / 2) ** 2 + cos(lat1) * cos(lat2) * sin(lon_diff / 2) ** 2
     d = earth_radius * atan2(sqrt(a), sqrt(1-a)) * 2
+   
     return d
 
 def impossible_travel(logs):
@@ -109,4 +110,4 @@ def impossible_travel(logs):
                         flagged_users[username] = flagged_users.get(username, 0) + 1    #increments total amount of impossible travel occurences for a user
             previous = current  #now sets the old current as previous
 
-        return flagged_users
+    return flagged_users

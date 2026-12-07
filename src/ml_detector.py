@@ -14,15 +14,21 @@ def build_features(logs: pd.DataFrame):
 
     hour = timeStamps.dt.hour   #takes just the hour value from the previous timestamps df that was made
 
-    failed_event = []   #createsa failed event list to store failed login attempts
+    failed_event = []
+    successful_indices = []
 
-    for event in logs[config.EVENT_COL]:    #if failed login appends true to fail_event for that index, keeping track of the entry essentially
-        if str(event).strip().upper() == "FAILED":
-            failed_event.append(1)  
+    for index, event in logs[config.EVENT_COL].items():
+        normalized_event = str(event).strip().upper()
+        failed_event.append(1 if normalized_event == "FAILED" else 0)
 
-        else:
-            failed_event.append(0)
+        if normalized_event == "SUCCESS":
+            successful_indices.append(index)
 
+    successful = logs.loc[successful_indices].copy()
+    successful[config.TIMESTAMP_COL] = timeStamps.loc[successful.index]
+    successful = successful.sort_values(
+        [config.USERNAME_COL, config.TIMESTAMP_COL]
+    )
     
     features = pd.DataFrame({
         "hour_sin": np.sin(2 * np.pi * hour / 24),  #converts times to points on a circle so that hours close to each other appear close on model calcs
