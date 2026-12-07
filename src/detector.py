@@ -40,6 +40,7 @@ def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
     features = build_features(logs)
     x, distances = cluster_logs(features)
     ml_flag = flag_anomalies(distances)
+    
 
     for username, count in logs.loc[ml_flag, config.USERNAME_COL].value_counts().items():
         findings.append({
