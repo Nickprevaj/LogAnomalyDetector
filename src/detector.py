@@ -2,6 +2,7 @@ import pandas as pd
 
 from src import config
 from src.rules import mult_failed_login, unusual_login_time, unusual_port
+from src.ml_detector import build_features, cluster_logs, flag_anomalies
 
 
 def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
@@ -28,6 +29,17 @@ def detect_anomalies(logs: pd.DataFrame) -> pd.DataFrame:
             "Count": len(ports),    
             "Ports": ", ".join(str(port) for port in ports) #gets the port itself, only applicable for when true, for other cases where not unusual port, display NaN
 
+        })
+
+    features = build_features(logs)
+    x, distances = cluster_logs(features)
+    ml_flag = flag_anomalies(distances)
+
+    for username, count in logs.loc[ml_flag, config.USERNAME_COL].value_counts().items():
+        findings.append({
+            config.USERNAME_COL: username,
+            "Rule": "ML Clustering Outlier",                
+            "Count": count,
         })
 
     return pd.DataFrame(    
