@@ -55,7 +55,7 @@ def distance_km(lat1, lon1, lat2, lon2):    #uses haversine formula to calculate
     lat_diff = lat2- lat1
     lon_diff = lon2- lon1
 
-    a = sin(lat_diff / 2) ** 2 + cos(lat1) * cos(lat2) * sin(lon_diff / 2) ** 2
+    a = sin(lat_diff / 2) ** 2 + cos(lat1) * cos(lat2) * sin(lon_diff / 2) ** 2 #haversine formula, distance between two coordinate points on sphere
     d = earth_radius * atan2(sqrt(a), sqrt(1-a)) * 2
    
     return d

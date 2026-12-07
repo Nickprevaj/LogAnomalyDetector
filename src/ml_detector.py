@@ -7,11 +7,11 @@ from src.rules import distance_km
 
 def build_features(logs: pd.DataFrame):
     timeStamps = pd.to_datetime(logs[config.TIMESTAMP_COL], errors= "coerce")   #converts timestamps to understandable values
-    if timeStamps.isna().any():
+    if timeStamps.isna().any(): #checks if any empty timestamp
         raise ValueError("Every entry must have a valid timestamp")
 
     ports = pd.to_numeric(logs[config.PORT_COL], errors= "coerce")  #converts ports to numeric
-    if ports.isna().any():
+    if ports.isna().any():  #checks for any empty port log
         raise ValueError("Every entry must have a valid port")
 
     hour = timeStamps.dt.hour   #takes just the hour value from the previous timestamps df that was made
@@ -19,34 +19,34 @@ def build_features(logs: pd.DataFrame):
     failed_event = []
     successful_indices = []
 
-    for index, event in logs[config.EVENT_COL].items():
-        normalized_event = str(event).strip().upper()
-        failed_event.append(1 if normalized_event == "FAILED" else 0)
+    for index, event in logs[config.EVENT_COL].items(): 
+        normalized_event = str(event).strip().upper()   #creates a universal version of the events, such as FAILED and SUCCESS
+        failed_event.append(1 if normalized_event == "FAILED" else 0)   #adds a 1 to list for that username for failed
 
         if normalized_event == "SUCCESS":
-            successful_indices.append(index)
+            successful_indices.append(index)  #takes all the successful login attempts for later use
 
-    successful = logs.loc[successful_indices].copy()
-    successful[config.TIMESTAMP_COL] = timeStamps.loc[successful.index]
-    successful = successful.sort_values(
+    successful = logs.loc[successful_indices].copy()    #uses previous found indices and stores their logs in new df
+    successful[config.TIMESTAMP_COL] = timeStamps.loc[successful.index] #gets their timestamps
+    successful = successful.sort_values(    #sorts the new df based on username, then based on time
         [config.USERNAME_COL, config.TIMESTAMP_COL]
     )
 
-    for column in (config.LATITUDE_COL, config.LONGITUDE_COL):
-        successful[column] = pd.to_numeric(successful[column], errors = "coerce")
+    for column in (config.LATITUDE_COL, config.LONGITUDE_COL):  
+        successful[column] = pd.to_numeric(successful[column], errors = "coerce") #converst coordinate values to numeric values isntead of text
 
     coordinates = [config.LATITUDE_COL, config.LONGITUDE_COL]
     if successful[coordinates].isna().any().any():  #checks if there are any missing values and which columns they are in
         raise ValueError("Coordinates required for logins")
 
-    by_user = successful.groupby(config.USERNAME_COL)
+    by_user = successful.groupby(config.USERNAME_COL)   #puts the logs into groups based on user
     successful["previous_timestamp"] = by_user[config.TIMESTAMP_COL].shift()    #moves time and coordinates down a row for the user and sets previous
-    successful["previous_latitude"] = by_user[config.LATITUDE_COL].shift()
+    successful["previous_latitude"] = by_user[config.LATITUDE_COL].shift()  
     successful["previous_longitude"] = by_user[config.LONGITUDE_COL].shift()
 
     successful["hours_elapsed"]=(
         successful[config.TIMESTAMP_COL] - successful["previous_timestamp"]
-    ).dt.total_seconds().div(3600)
+    ).dt.total_seconds().div(3600)  #converts from seconds to hours
 
     successful["distance_crossed"] = successful.apply(
         lambda row: (
@@ -57,7 +57,7 @@ def build_features(logs: pd.DataFrame):
                 row[config.LONGITUDE_COL],
             )
     
-        if pd.notna(row["previous_latitude"])   #if the row is not missing the value, set the current row to the previous timestamp
+        if pd.notna(row["previous_latitude"])   #if the previous value is present, calculates, else it sets distance crossed to 0
         else 0.0
         ),
         axis=1,
@@ -96,10 +96,10 @@ def cluster_logs(features: pd.DataFrame):   #takes features df as input
         random_state=config.RANDOM_STATE,   #allows rerunning the model to return same result
         n_init="auto"
     )
-    labels = model.fit_predict(features)
-    distances = model.transform(features).min(axis=1)
+    labels = model.fit_predict(features) #fits k-means to the data built
+    distances = model.transform(features).min(axis=1) #calculates distance of a log to the center of a cluster
     return labels, distances
 
-def flag_anomalies(distances: np.ndarray) -> np.ndarray:
-    threshold = np.quantile(distances, 1 - config.CONTAMINATION)
+def flag_anomalies(distances: np.ndarray):
+    threshold = np.quantile(distances, 1 - config.CONTAMINATION) #returns 95th percentile distance
     return distances >= threshold
